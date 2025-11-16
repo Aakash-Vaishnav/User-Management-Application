@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ユーザー追加</title>
+</head>
+<body>
+    <center><h1>ユーザーを追加する</h1>
+    <table>
+        <form id="form1">
+            <tr>
+                <td><label for="name">名前:</label></td>
+                <td><input type="text" id="name" required></td>
+            </tr>
+            <tr>
+                <td><label for="mail">メールアドレス:</label></td>
+                <td><input type="email" id="mail" required></td>
+            </tr>
+            <tr>
+                <td><label for="ph">電話番号:</label></td>
+                <td><input type="number" id="ph" required></td>
+            </tr>
+        </form>
+    </table>
+	       	<center>
+				<button type="button" id="submitbutton" style="background-color: #008BCA;;border: none;color: white;">送信(submit)</button>
+                <button id="home" style="background-color: #008000;;border: none;color: white;">ホーム</button>
+			</center>	
+
+    <div id="responseMessage" style="margin-top: 20px;"></div></center>
+
+    <script>
+        document.getElementById("home").addEventListener("click", () => {
+            window.location.href = "http://localhost:8081/userlist.html";
+        });
+        document.getElementById("submitbutton").addEventListener("click", () => {
+            // Get values from the form fields
+            const username = document.getElementById("name").value;
+            const useremail = document.getElementById("mail").value;
+            const userphone = document.getElementById("ph").value;
+
+            // Validate form inputs
+            if (!username || !useremail || userphone.length !== 10) {
+                const messageDiv = document.getElementById("responseMessage");
+                messageDiv.style.color = "red";
+                messageDiv.innerHTML = "すべてのフィールドを正しく入力してください！";
+                return;
+            }
+
+            // Create user data object
+            const userData = {
+                full_name: username,
+                email: useremail,
+                phone: userphone,
+            };
+
+            // Make the POST request to the backend
+            fetch("http://localhost:8081/users/addusers", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("ネットワーク応答に問題があります。");
+                    }
+                    return response.json();
+                })
+                .then((user) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "green";
+                    messageDiv.innerHTML = `登録が成功しました！ ${user.full_name} が追加されました。`;
+					setTimeout(redirect,500);
+                })
+                .catch((error) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "red";
+                    messageDiv.innerHTML = `エラー: ${error.message}`;
+                });
+        });
+		function redirect(){
+			window.location.href="http://localhost:8081/userlist.html";}
+    </script>
+</body>
+</html>

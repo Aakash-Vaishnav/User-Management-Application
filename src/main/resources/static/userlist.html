@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management System</title>
+</head>
+<body>
+    <center><h1>ユーザーリスト</h1></center>
+	<center>
+	<table>
+			<tr>
+				<a href="/addusers.html"><button style="background-color: #008000;;border: none;color: white;">ユーザーを追加</button></a>
+			</tr>
+		<form>
+			<tr>
+				<td><button type="button" id="search" onclick="searchByNumber()">探索</button><td>
+				<td><input type="text" id="num" required></td>
+			</tr>
+		</form>
+	</table>			
+	<table border="1">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>名前</th>
+                <th>メール</th>
+				<th>電話番号</th>
+				<th>選択する</th>
+            </tr>
+        </thead>
+        <tbody id="user-table-body"></tbody>
+    </table>
+    <script>
+        // Fetch and Display Data
+		function searchByNumber() {
+		        const input = document.getElementById("num").value.trim();
+				let url='';
+				if(isNaN(input))
+				{
+					 url = `http://localhost:8081/searchusersName.html?full_name=${input}`;
+				}
+				else if(!isNaN(input)){
+					url = `http://localhost:8081/searchuser.html?userid=${input}`;
+					
+				}
+		        if (!input) {
+		            alert("Please enter a value");
+		            return;
+		        }
+				window.location.href = url;
+		    }
+		
+        async function fetchUsers() {
+            const response = await fetch("http://localhost:8081/users/userslist");
+            const users = await response.json();
+
+             // Clear Table
+            const tableBody = document.getElementById("user-table-body");
+            tableBody.innerHTML = "";
+
+            // Populate Table
+            users.forEach(user => {
+                const row = `<tr>
+                    <td>${user.id}</td>
+                    <td>${user.full_name}</td>
+                    <td>${user.email}</td>
+					<td>${user.phone}</td>
+					<td>
+						<button onclick="goToPage('edit', ${user.id})" style="background-color: #008CBA;;border: none;color: white;">編集</button>
+						<button onclick="goToPage('delete', ${user.id})" style="background-color: #f44336;border: none;color: white;">削除</button>
+					</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+		function goToPage(action, userId) {
+		            let url = "";
+		            if (action === "edit") {
+		                url = `http://localhost:8081/updateusers.html?userid=${userId}`;
+		            } else if (action === "delete") {
+		                 url = `http://localhost:8081/deleteusers.html?userid=${userId}`;
+		            }else if (action === "search") {
+						url = `http://localhost:8081/searchuser.html?userid=${userId}`;
+						}
+					
+		            window.location.href = url;
+		        }
+        fetchUsers();
+    </script>
+</body>
+</html>

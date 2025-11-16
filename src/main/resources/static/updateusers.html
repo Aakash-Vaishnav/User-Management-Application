@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ユーザー更新</title>
+</head>
+<body>
+	<center>
+    <h1>ユーザーを更新する</h1>
+    <table>
+        <form id="form2">
+            <tr>
+                <td><label for="num">ID:</label></td>
+                <td><input type="number" id="num" required readonly></td>
+            </tr>
+            <tr>
+                <td><label for="name">名前:</label></td>
+                <td><input type="text" id="name" required></td>
+            </tr>
+            <tr>
+                <td><label for="mail">メールアドレス:</label></td>
+                <td><input type="email" id="mail" required></td>
+            </tr>
+            <tr>
+                <td><label for="ph">電話番号:</label></td>
+                <td><input type="number" id="ph" required></td>
+            </tr>
+        </form>
+    </table>
+	    <button type="button" id="submitbutton" style="background-color: #008CBA;;border: none;color: white;">送信 (Submit)</button>
+        <button id="home" style="background-color: #008000;;border: none;color: white;">ホーム</button>
+		<div id="responseMessage" style="margin-top: 20px;"></div>
+	</center>
+    
+
+    <script>
+        document.getElementById("home").addEventListener("click", () => {
+            window.location.href = "http://localhost:8081/userlist.html";
+        });
+        // Get `userid` from query parameters
+        function getUserIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get("userid");
+        }
+
+        // Fetch user details and populate the form
+        function fetchUserDetails(userid) {
+            fetch(`http://localhost:8081/users/updateusers/${userid}`)
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("ユーザーが見つかりません");
+                    }
+                    return response.json();
+                })
+                .then((user) => {
+                    document.getElementById("num").value = user.id || "";
+                    document.getElementById("name").value = user.full_name || "";
+                    document.getElementById("mail").value = user.email || "";
+                    document.getElementById("ph").value = user.phone || "";
+                    /*const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "green";
+                    messageDiv.innerHTML = "ユーザーデータが正常に読み込まれました！";*/
+                })
+                .catch((error) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "red";
+                    messageDiv.innerHTML = `エラー: ${error.message}`;
+                });
+        }
+
+        // Submit updated user data
+        document.getElementById("submitbutton").addEventListener("click", () => {
+            const userid = Number(document.getElementById("num").value);
+            const username = document.getElementById("name").value;
+            const useremail = document.getElementById("mail").value;
+            const userphone = document.getElementById("ph").value;
+
+            // Validation
+            if (!userid || !username || !useremail || userphone.length !== 10) {
+                const messageDiv = document.getElementById("responseMessage");
+                messageDiv.style.color = "red";
+                messageDiv.innerHTML = "すべてのフィールドを正しく入力してください！";
+                return;
+            }
+
+            // Create user data object
+            const userData = {
+                id: userid,
+                full_name: username,
+                email: useremail,
+                phone: userphone,
+            };
+
+            // Send POST request to update user
+            fetch(`http://localhost:8081/users/updateusers/${userid}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("ネットワーク応答に問題があります。");
+                    }
+                    return response.json();
+                })
+                .then((user) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "green";
+                    messageDiv.innerHTML = `更新が成功しました! ${user.full_name} を更新しました。`;
+					setTimeout(redirect,500);
+                })
+                .catch((error) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "red";
+                    messageDiv.innerHTML = `エラー: ${error.message}`;
+                });
+
+            // Reset form
+            //document.getElementById("form2").reset();
+        });
+		function redirect(){
+			window.location.href="http://localhost:8081/userlist.html";
+		}
+
+        // On page load, fetch user details if `userid` is available
+        const userid = getUserIdFromURL();
+        if (userid) {
+            fetchUserDetails(userid);
+        } else {
+            const messageDiv = document.getElementById("responseMessage");
+            messageDiv.style.color = "red";
+            messageDiv.innerHTML = "URLにユーザーIDがありません。";
+        }
+    </script>
+</body>
+</html>

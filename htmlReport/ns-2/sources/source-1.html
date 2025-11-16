@@ -1,0 +1,241 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AppController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.task.Users.Management.App.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: AppController (com.task.Users.Management.App.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AppController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (50/50)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.task.Users.Management.App.controller;
+&nbsp;
+&nbsp;import com.task.Users.Management.App.entity.Users;
+&nbsp;import com.task.Users.Management.App.service.UserNotFoundException;
+&nbsp;import com.task.Users.Management.App.service.UserService;
+&nbsp;import org.apache.catalina.User;
+&nbsp;import org.apache.log4j.Logger;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/users&quot;)
+&nbsp;
+<b class="fc">&nbsp;public class AppController {</b>
+<b class="fc">&nbsp;	private static final Logger log = org.apache.log4j.Logger.getLogger(AppController.class); //log4j</b>
+&nbsp;	//private static final Logger log = LoggerFactory.getLogger(AppController.class); //Using SLF4J
+&nbsp;
+&nbsp;	@Autowired
+&nbsp;	private UserService userSer;
+&nbsp;	
+&nbsp;	//read
+&nbsp;	@GetMapping(&quot;/userslist&quot;)
+&nbsp;	public ResponseEntity&lt;List&lt;Users&gt;&gt; getAllUsers(){
+&nbsp;		try{
+<b class="fc">&nbsp;		log.debug(&quot;List of Users: &quot; + userSer.getAllUsers()); //debug - list of users</b>
+<b class="fc">&nbsp;			List&lt;Users&gt; listUsers = userSer.getAllUsers();</b>
+<b class="fc">&nbsp;		return ResponseEntity.ok(listUsers);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (UserNotFoundException e){</b>
+<b class="fc">&nbsp;			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;
+&nbsp;	//create
+&nbsp;	@PostMapping(&quot;/addusers&quot;)
+&nbsp;	public ResponseEntity&lt;Users&gt; addUsers(@RequestBody Users us){
+<b class="fc">&nbsp;		Users savedUser = null;</b>
+&nbsp;		try {
+<b class="fc">&nbsp;			savedUser = userSer.addUsers(us);</b>
+<b class="fc">&nbsp;			log.debug(&quot;User Added: &quot; + savedUser); //debug - add users</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(savedUser);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (IllegalArgumentException e){</b>
+<b class="fc">&nbsp;				log.debug(&quot;Incorrect Entry of Users&quot; + savedUser);</b>
+<b class="fc">&nbsp;				return ResponseEntity.badRequest().build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;	
+&nbsp;	//search
+&nbsp;	@GetMapping(&quot;/searchusers/{id}&quot;)
+&nbsp;	public ResponseEntity&lt;Users&gt; searchbyId(@PathVariable Long id){
+&nbsp;		try {
+<b class="fc">&nbsp;			Users searchUser = userSer.searchByID(id);</b>
+<b class="fc">&nbsp;			log.debug(&quot;Searched User: &quot;+ searchUser); //debug - search users</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(searchUser);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (UserNotFoundException e) {</b>
+<b class="fc">&nbsp;				log.debug(&quot;Invalid search!&quot;);</b>
+<b class="fc">&nbsp;				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;	
+&nbsp;	//search by name
+&nbsp;	@GetMapping(&quot;/searchusers/full_name&quot;)
+&nbsp;			public ResponseEntity&lt;Users&gt; searchbyName(@RequestParam(&quot;full_name&quot;) String full_name) {
+&nbsp;				try {
+<b class="fc">&nbsp;			Users searchUser = userSer.searchByName(full_name);</b>
+<b class="fc">&nbsp;			log.debug(&quot;Searched User byName: &quot;+searchUser); //debug - search users</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(searchUser);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (UserNotFoundException e) {</b>
+<b class="fc">&nbsp;				log.debug(&quot;Invalid search!&quot;);</b>
+<b class="fc">&nbsp;				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;	
+&nbsp;
+&nbsp;	//delete 
+&nbsp;	@GetMapping(&quot;/deleteusers/{id}&quot;)
+&nbsp;	public ResponseEntity&lt;Users&gt; deleteDetails(@PathVariable Long id){
+&nbsp;		try{
+<b class="fc">&nbsp;		Users deleteUserShow = userSer.deleteDetail(id);</b>
+<b class="fc">&nbsp;		log.debug(&quot;Selected Deletion of User: &quot;+deleteUserShow); //debug - selection</b>
+<b class="fc">&nbsp;		return ResponseEntity.ok(deleteUserShow);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (UserNotFoundException e) {</b>
+<b class="fc">&nbsp;				log.debug(&quot;User not found!&quot;);</b>
+<b class="fc">&nbsp;				return ResponseEntity.badRequest().build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;	//Delete conformation!
+&nbsp;	@DeleteMapping(&quot;/deleteusers/{id}&quot;)
+&nbsp;	public ResponseEntity&lt;String&gt; deleteUser(@PathVariable Long id) {
+&nbsp;		try {
+<b class="fc">&nbsp;			Users deletedUser = userSer.deleteUsers(id);</b>
+<b class="fc">&nbsp;			log.debug(&quot;Deleted user successfully: &quot;+deletedUser);</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(&quot;User deleted successfully: &quot; + deletedUser); //debug - delete users</b>
+<b class="fc">&nbsp;		} catch (UserNotFoundException e) {</b>
+<b class="fc">&nbsp;			log.debug(&quot;User not found!&quot;);</b>
+<b class="fc">&nbsp;			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;
+&nbsp;	//update operation
+&nbsp;	
+&nbsp;	//getting id
+&nbsp;	@GetMapping(&quot;/updateusers/{id}&quot;)
+&nbsp;	public ResponseEntity&lt;Users&gt; getUserById(@PathVariable Long id) {
+&nbsp;		try {
+<b class="fc">&nbsp;			Users getuserId = userSer.getUserById(id);</b>
+<b class="fc">&nbsp;			log.debug(&quot;Selected Updating of User: &quot;+getuserId); //debug - selection</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(getuserId);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (UserNotFoundException e) {</b>
+<b class="fc">&nbsp;				log.debug(&quot;User not found!&quot;);</b>
+<b class="fc">&nbsp;				return ResponseEntity.badRequest().build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;	//updating
+&nbsp;	@PostMapping(&quot;/updateusers/{id}&quot;)
+&nbsp;	public ResponseEntity&lt;Users&gt; updateUsers(@RequestBody Users us, @PathVariable Long id){
+&nbsp;		try {
+<b class="fc">&nbsp;			Users Upuser = userSer.updateUsers(us);</b>
+<b class="fc">&nbsp;			log.debug(&quot;Updated User: &quot;+Upuser); //debug - update users</b>
+<b class="fc">&nbsp;			return ResponseEntity.ok(Upuser);</b>
+&nbsp;		}
+<b class="fc">&nbsp;		catch (IllegalArgumentException e) {</b>
+<b class="fc">&nbsp;				log.debug(&quot;Invalid Update:&quot;);</b>
+<b class="fc">&nbsp;				return ResponseEntity.badRequest().build();</b>
+&nbsp;		}
+&nbsp;	}
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-02-10 14:50</div>
+</div>
+</body>
+</html>

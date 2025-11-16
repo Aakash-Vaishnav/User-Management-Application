@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ユーザー削除</title>
+</head>
+<body>
+	<center>
+    <h1>ユーザを削除する</h1>
+    <table>
+        <form id="form2">
+            <tr>
+                <td><label for="num">ID:</label></td>
+                <td><input type="number" id="num" required readonly></td>
+            </tr>
+            <tr>
+                <td><label for="name">名前:</label></td>
+                <td><input type="text" id="name" required readonly></td>
+            </tr>
+            <tr>
+                <td><label for="mail">メールアドレス:</label></td>
+                <td><input type="email" id="mail" required readonly></td>
+            </tr>
+            <tr>
+                <td><label for="ph">電話番号:</label></td>
+                <td><input type="number" id="ph" required readonly></td>
+            </tr>
+        </form>
+    </table>
+	    <button type="button" id="deletebutton"style="background-color: #f44336;border: none;color: white;">削除確認</button>
+        <button id="home" style="background-color: #008000;;border: none;color: white;">ホーム</button>
+		<div id="responseMessage" style="margin-top: 20px;"></div>
+	</center>
+    <script>
+        document.getElementById("home").addEventListener("click", () => {
+            window.location.href = "http://localhost:8081/userlist.html";
+        });
+        function getUserIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get("userid");
+        }
+
+        let userid, username, usermail, userphone;
+
+        function fetchUserDetails(userId) {
+            fetch(`http://localhost:8081/users/deleteusers/${userId}`)
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("ユーザーが見つかりません");
+                    }
+                    return response.json();
+                })
+                .then((user) => {
+                    // Populate fields with user data
+                    userid = user.id;
+                    username = user.full_name;
+                    usermail = user.email;
+                    userphone = user.phone;
+
+                    document.getElementById("num").value = userid;
+                    document.getElementById("name").value = username;
+                    document.getElementById("mail").value = usermail;
+                    document.getElementById("ph").value = userphone;
+                })
+                .catch((error) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "red";
+                    messageDiv.innerHTML = `エラー: ${error.message}`;
+                });
+        }
+
+        document.getElementById("deletebutton").addEventListener("click", () => {
+            const userData = {
+                id: userid,
+                full_name: username,
+                email: usermail,
+                phone: userphone
+            };
+
+            fetch(`http://localhost:8081/users/deleteusers/${userid}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("ネットワーク応答に問題があります。");
+                    }
+                    return response.text();
+                  })
+                .then((data) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                    messageDiv.style.color = "green";
+                    messageDiv.innerHTML = `削除は成功した! ${username} を削除しました`;
+					setTimeout(redirect,500);
+                })
+                .catch((error) => {
+                    const messageDiv = document.getElementById("responseMessage");
+                     messageDiv.style.color = "red";
+                    messageDiv.innerHTML = `エラー: ${error.message}`;
+                });
+        });
+		function redirect(){
+				window.location.href="http://localhost:8081/userlist.html";}
+
+        // Fetch user details on page load
+        const userIdFromURL = getUserIdFromURL();
+        if (userIdFromURL) {
+            fetchUserDetails(userIdFromURL);
+        } else {
+            const messageDiv = document.getElementById("responseMessage");
+            messageDiv.style.color = "red";
+            messageDiv.innerHTML = "URLにユーザーIDがありません。";
+        }
+    </script>
+</body>
+</html>
